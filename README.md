@@ -59,14 +59,18 @@ Every PR gets a combined review: a blind first pass on a comment-stripped copy o
 
 Ask it to carry on while you sleep and it runs in sleep mode: it works what doesn't need you, merges nothing, stops every PR at green, waits out the usage limit on a timer, and leaves a plain morning report.
 
-Each agent's model follows its task, not its role: Opus for code a non-negotiable rule guards or a design not yet settled, Sonnet for settled work that needs judgment, Haiku for work that needs none. Every choice is logged with its tokens, moves up a model on one failure and down only on a record of clean parts. Each request runs **quality first** (the default), **middle ground** or **tokens first**, named in the request or by a `Priority:` line in the project's AGENTS.md. Middle ground is quality first with two savings: a fix round goes back to the agent that built the branch while it is under about 60% context, and a queue gets one combined review of its branches merged together instead of a re-review after each fix round. Tokens first picks cheaper models and effort, sequences builders, trims UI polish and the end-to-end runs, and drops the blind review for code that isn't safety-critical. None of this bends the quality gates: an agreed SPEC, `verify.sh` READY, the real thing exercised, the blind review and mutation check on safety-critical code, and merges through the gate.
+Each agent's model follows its task, not its role: Opus for code a non-negotiable rule guards or a design not yet settled, Sonnet for settled work that needs judgment, Haiku for work that needs none. Every choice is logged with its tokens, moves up a model on one failure and down only on a record of clean parts. Each request runs **quality first** (the default), **middle ground** or **tokens first**, named in the request or by a `Priority:` line in the project's AGENTS.md. Middle ground is quality first with two savings: a fix round goes back to the agent that built the branch while it is under about 240k tokens of context, and a queue gets one combined review of its branches merged together instead of a re-review after each fix round. Tokens first picks cheaper models and effort, sequences builders, trims UI polish and the end-to-end runs, and drops the blind review for code that isn't safety-critical. None of this bends the quality gates: an agreed SPEC, `verify.sh` READY, the real thing exercised, the blind review and mutation check on safety-critical code, and merges through the gate.
 
 ## Layout
 
 ```
+DECISIONS.md     the decisions behind the rules, dated (not installed)
 orchestrated-build/
-  SKILL.md       sizing, tracks, review and merge rules, pausing and picking up
+  SKILL.md       sizing, tracks, priority, token budget, review and merge rules
   phases.md      Phases 0–6 and adopting an existing repo
+  pausing.md     hand-overs, pausing and picking up
+  sleep-mode.md  working while I'm away
+  environment.md what the rules rely on from the app, Claude Code and the machine
   templates/     files copied into a project: AGENTS.md, ci.yml, verify.sh,
                  merge-gate.mjs, guard-main-checkout.mjs (each with its test),
                  agent-setup.sh, agent and review briefs, hand-over note, module map;

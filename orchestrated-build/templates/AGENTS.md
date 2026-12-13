@@ -6,6 +6,8 @@ Guidance for every agent (and human) working in this repo.
 
 `SPEC.md` defines what the project does. Read the sections your task touches before writing code. If the spec is wrong or silent on something that matters, raise it. Don't improvise behaviour the spec doesn't describe.
 
+When instructions disagree, `SPEC.md` wins, then this file, then your brief, then installed skills. Report any conflict you had to settle this way.
+
 ## Conventions
 
 - Write only the current state. No backwards-compatibility shims, versioned comments or dead code. When something changes, change it everywhere and delete the old path.
