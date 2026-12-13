@@ -20,7 +20,7 @@ Beside this file: `phases.md` (a new project or phase), `pausing.md` (hand-overs
 | Several independent changes at once | Queue: one session per change |
 | A new project, a new phase, or several modules that share new contracts | Phases 0–6: read `phases.md` |
 
-On a repo that lacks the scripts of `phases.md` Phase 2, do its "Adopting an existing repo" first.
+On a repo that lacks anything on `phases.md`'s "Adopting an existing repo" list, the compaction hooks included, install it first as that section says.
 
 ## Skills
 
@@ -81,7 +81,7 @@ The Builders row is the one rule for who takes a fix round (Review and merge, Fi
   - **Cap what runs at once.** At most about four agents on a quality-first or middle-ground build, two on tokens first, and none launched once the plan's usage window (`environment.md`) is past about 70%: a plan limit stops every running agent mid-step, and their suites time each other out on one machine.
   - **Escalate on evidence, never mid-run.** Start each piece at the lowest model these rules allow; a failure moves its next round up one model. Never switch a running agent: it throws away its work.
 - **Read what you vouch for; delegate what you only need a fact from.** Read yourself the SPEC text you rewrite, the options you show the owner, safety-critical diffs and the review findings you accept or reject. A fact you only need (where something is defined, what a page's markup holds, whether a route exists) comes from a read-only subagent (`Explore`), and builders get file paths, never your reading of the files.
-- **Size each builder before launching it.** Its brief names the exact files to read and to change. When it reaches into more than about two subsystems, or its reading alone would take a large share of its ~250k-token budget, split it at a contract both halves can test on their own (each against a fake of the other side), committing the contract first as their shared base. When correctness depends on one mind holding the whole piece (a state machine and its gate), don't split it: give it one Opus builder with a staged brief (the contract first, then the implementation in commits) and a progress report once its context passes about 340k tokens, before a compaction could drop its state.
+- **Size each builder before launching it.** Its brief names the exact files to read and to change. When it reaches into more than about two subsystems, or its reading alone would take a large share of its ~250k-token budget, split it at a contract both halves can test on their own (each against a fake of the other side), committing the contract first as their shared base. When correctness depends on one mind holding the whole piece (a state machine and its gate), don't split it: give it one Opus builder with a staged brief (the contract first, then the implementation in commits) and a progress report once its context passes the compaction line (`pausing.md`), before a compaction could drop its state.
 - **Keep the orchestrator's session for the build.** Answer side questions (status, the roadmap, costs) in a separate short session from the resume note: every orchestrator turn re-reads its whole history, so a question there costs as much as a build step and pushes it toward its next compaction.
 - **Finish builders within the prompt cache's life where the work allows** (`environment.md`). A report that lands after the session's prompt cache has expired is read back at full price; size a brief toward a report inside about an hour, but never split a piece that needs one mind (above) for it.
 - **Log the spend.** Each agent's model, effort, the condition that chose them, and its tokens (from its completion notice, `environment.md`) go in the resume note's agent log when it finishes, with what it produced, its review findings counted by the pass that found each first, and the fix rounds that followed.
@@ -125,7 +125,7 @@ After the first phase, most work is a stream of single-theme changes. Each gets 
 
 - When Owen lists several changes that touch different files, start one session per change, each in its own worktree. Its brief names its files, its track and what done looks like. Changes that touch the same files go one after another in a single session.
 - This session keeps the queue in the resume note: each change's session, branch, PR and state.
-- **The coordinator hands over too**, after every 3 merges or its second compaction, whichever comes first, from that note: it belongs to no stage, so nothing else makes it hand over, and it is the session most likely to run long.
+- **The coordinator hands over too**, after every 3 merges or at the cap on compactions, whichever comes first, from that note: it belongs to no stage, so nothing else makes it hand over, and it is the session most likely to run long.
 - Merge in the order the PRs go green. When a later branch conflicts, merge main into it.
 
 ### Close each PR with a retro line
@@ -133,7 +133,7 @@ After the first phase, most work is a stream of single-theme changes. Each gets 
 After each merge, ask: did anything in this change cost time that a script, hook, lint, test, AGENTS.md line or memory would have saved? If so, make it, as its own PR, or with Owen's OK when it lives outside the repo. (This is `phases.md` Phase 2's "same instruction twice" rule, applied at every merge.)
 
 At the end of each part, also read the agent log (Token budget) and change the model, split and hand-over conditions only on its evidence, asymmetrically, so savings never cost quality:
-- **Up on one failure.** A blocker in an agent's code, a fix round that left gaps, or a builder that couldn't finish moves that kind of task up a model or to a finer split. A compaction that lost something (the note's Compactions table) moves the hand-over one compaction earlier.
+- **Up on one failure.** A blocker in an agent's code, a fix round that left gaps, or a builder that couldn't finish moves that kind of task up a model or to a finer split. A compaction that lost something (the note's Compactions table) lowers the cap by one, to no lower than 0 (`pausing.md`).
 - **Down only on a record.** A cheaper model, a coarser split or a later hand-over only after two or more parts at that level reviewed clean: no blockers and at most one fix round, and for a later hand-over, nothing lost after any compaction.
 
 Name the log entries behind each change. The log's findings by pass show which pass found each finding first; which passes run is Owen's call, since on safety-critical work they are quality gates. Changes to this skill go to `owenbonc/orchestrator-skill` as a PR, tested first as `testing-changes.md` says, and the decision behind each goes in that repo's `DECISIONS.md`, not in the rule.
@@ -143,7 +143,7 @@ Name the log entries behind each change. The log's findings by pass show which p
 Long builds outlive one session's usage or context, so treat a hand-over or a compaction as routine. Read `pausing.md` before you hand over, pause or pick up from a note, and when a session nears or comes back from a compaction.
 
 - **Keep a resume note current** (`templates/handover.md`) in the shared notes folder, updated at each milestone: an agent launched or reported, a PR merged, an owner decision. An abrupt stop then loses minutes, not the plan. Everything a successor needs (briefs, review reports, mutation sets and their results, logs) lives in that folder too, never in `/tmp` or the scratchpad, which a restart wipes. When you create the note, write its absolute path into `.claude/resume-note`, so the compaction hooks find it.
-- **Hand over** at the end of a stage (Phases 0–6 run as Decide, Build and Ship sessions) and after a session's second compaction. Within a stage, and on the change, bug and queue tracks, let the session compact instead, and past about 340k tokens bring the note up to date, its Step in progress included, before it does. Check context at each note update (`pausing.md`, Measure it).
+- **Hand over** at the end of a stage (Phases 0–6 run as Decide, Build and Ship sessions) and once a session reaches the cap on compactions (2 by default). Within a stage, and on the change, bug and queue tracks, let the session compact instead, and past the compaction line (about 340k tokens at the default) bring the note up to date, its Step in progress included, before it does. Check context at each note update (`pausing.md`, Measure it).
 
 ## Sleep mode
 

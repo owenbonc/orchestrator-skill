@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const HAND_OVER_AFTER = 2;
+export const DEFAULT_CAP = 2;
 // Claude Code saves SessionStart output past 10,000 characters to a file and shows only a preview.
 export const CAP = 9000;
 // The note's sections a session needs to act, most urgent first; the agent log stays in the file.
@@ -56,10 +56,16 @@ export function liveSections(text, room) {
   return kept.join('\n\n');
 }
 
+export function cap(text) {
+  const set = text.match(/^- Hand over after (\d+) compactions?\b/m);
+  return set ? Number(set[1]) : DEFAULT_CAP;
+}
+
 export function afterCompaction(note, count) {
   const lines = [`This session has compacted ${count} time${count === 1 ? '' : 's'} (pausing.md, After a compaction).`];
-  if (count >= HAND_OVER_AFTER) {
-    lines.push('Hand over at the next milestone, and at once if context reaches about 340k tokens first.');
+  const text = existsSync(note) ? readFileSync(note, 'utf8') : '';
+  if (count >= cap(text)) {
+    lines.push('This session is at its cap: hand over at the next milestone, and at once if context reaches the compaction line first.');
   }
   lines.push('If the orchestrated-build rules are no longer in your context, invoke the skill again. Check the summary against git before building on it.');
   if (!existsSync(note)) {
@@ -68,7 +74,7 @@ export function afterCompaction(note, count) {
   }
   lines.push(`The resume note's live sections follow; the whole note, agent log included, is ${note}. Its decisions are settled; its "done" claims are claims until checked.`);
   const head = `${lines.join('\n')}\n\n`;
-  return head + liveSections(readFileSync(note, 'utf8'), CAP - head.length);
+  return head + liveSections(text, CAP - head.length);
 }
 
 export function run(input, projectDir) {

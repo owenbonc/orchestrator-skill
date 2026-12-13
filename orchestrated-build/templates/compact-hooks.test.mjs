@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CAP, LIVE, run } from './compact-hooks.mjs';
+import { CAP, DEFAULT_CAP, LIVE, cap, run } from './compact-hooks.mjs';
 
 const script = fileURLToPath(new URL('./compact-hooks.mjs', import.meta.url));
 
@@ -72,7 +72,7 @@ test('SessionStart on compact puts back the live sections, not the agent log', (
   assert.match(out, /a-123/);
   assert.match(out, /Merge auth/);
   assert.doesNotMatch(out, /AGENT-LOG-ONLY/);
-  assert.doesNotMatch(out, /Hand over at the next milestone/);
+  assert.doesNotMatch(out, /at its cap: hand over at the next milestone/);
   assert.ok(out.indexOf('## Step in progress') < out.indexOf('## In flight'));
 });
 
@@ -81,9 +81,24 @@ test('counts compactions per session and asks for a hand-over from the second', 
   run(compact('s1'), dir);
   const second = run(compact('s1'), dir);
   assert.match(second, /compacted 2 times/);
-  assert.match(second, /Hand over at the next milestone/);
+  assert.match(second, /at its cap: hand over at the next milestone/);
   assert.match(run(compact('s2'), dir), /compacted 1 time \(/);
   assert.deepEqual(JSON.parse(readFileSync(`${note}.compactions.json`, 'utf8')), { s1: 2, s2: 1 });
+});
+
+test('reads the cap from the note, so the retro can lower or raise it', () => {
+  const low = project(NOTE.replace('- Priority: middle ground.', '- Priority: middle ground.\n- Hand over after 1 compaction (pausing.md).'));
+  assert.match(run(compact('s1'), low.dir), /at its cap/);
+  const high = project(NOTE.replace('- Priority: middle ground.', '- Hand over after 3 compactions.'));
+  run(compact('s1'), high.dir);
+  assert.doesNotMatch(run(compact('s1'), high.dir), /at its cap/);
+  assert.match(run(compact('s1'), high.dir), /at its cap/);
+});
+
+test('the handover template sets the default cap the hook reads', () => {
+  const template = readFileSync(fileURLToPath(new URL('./handover.md', import.meta.url)), 'utf8');
+  assert.equal(cap(template), DEFAULT_CAP);
+  assert.match(template, /^- Hand over after 2 compactions/m);
 });
 
 test('ignores other SessionStart sources', () => {

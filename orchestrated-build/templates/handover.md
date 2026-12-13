@@ -4,6 +4,7 @@ Read this, then every file it names. Its decisions are settled; its "done" claim
 
 ## Standing rules
 - Priority: <quality first | middle ground | tokens first> (`SKILL.md`, Priority).
+- Hand over after 2 compactions (`pausing.md`, the cap; the retro moves it, never below 0).
 - `AGENTS.md` and `SPEC.md` §<non-negotiable rules>.
 - Project-specific: where the owner's live app runs and what never to touch there; how to push and merge; scratch-server ports; disk or cost limits.
 
@@ -19,7 +20,7 @@ Read this, then every file it names. Its decisions are settled; its "done" claim
 A builder's report as a message reaches only the session that launched it, so hand over while one runs only when its row names the file its brief told it to write. If an agent stopped before finishing: read its report and its worktree's `git log`/`git status`, then start a fresh agent in that worktree with the brief plus "already done: …".
 
 ## Step in progress
-Before a compaction (past about 340k tokens) and when handing over mid-step: what is known, so neither loses anything.
+Before a compaction (past the compaction line) and when handing over mid-step: what is known, so neither loses anything.
 - A bug: the repro, the hypotheses ruled out, the current suspect.
 - A design discussion: the options on the table and where Owen was leaning.
 
