@@ -20,13 +20,14 @@ Read when `SKILL.md` sizes the request as a new project, a new phase, or several
 
 - Work on a feature branch, never the default branch. Set the commit identity from the standing rules.
 - Add CI that runs `scripts/verify.sh`, so CI and local "done" are one definition. `templates/ci.yml` is a pnpm/Node example; it checks out full history for the scan and gives the tests every core. Run verify locally before pushing.
-- Gitignore secrets, local data and `.claude/worktrees/`.
+- Gitignore secrets, local data, `.claude/worktrees/` and `.claude/resume-note`.
 - The templates are a pnpm/TypeScript/vitest example: adapt the commands, the test-worker cap and the language skill to the project's stack.
 - **Encode the rules every agent needs as structure, not brief text.** A rule that would appear in every brief becomes a script or a hook, so it costs no tokens per agent and holds even when an agent skims:
   - `scripts/verify.sh` (from `templates/verify.sh`) is the one definition of done, printing READY or NOT READY. It runs typecheck, lint, test (capped at about half the cores via `VITEST_MAX_WORKERS`, and one full test run at a time on the machine under a `mkdir` lock, so parallel agents don't time each other out) and build. Agents iterate on their own test files only; a full `vitest run` outside verify takes the same lock. A test that fails by timing out proves nothing either way until it is rerun alone. It then scans every commit on every ref for key-shaped strings, env files, and the owner's own identifiers from `~/.config/personal-patterns`: one regex per line, kept outside every repo, and skipped where absent, as in CI.
   - `.githooks/pre-push` runs `exec scripts/verify.sh secrets`. Make both files executable and run `git config core.hooksPath .githooks`.
   - `scripts/agent-setup.sh <base-ref>` (from `templates/agent-setup.sh`): fetch, reset the worktree to the base, set the commit identity, install, link the shared `.env`. Every brief's first step runs it.
   - When the owner runs the live app from the main checkout, add the guard hook (`templates/guard-main-checkout.mjs` and its test into `scripts/`, wired in `.claude/settings.json` as its header shows). It refuses edits and branch-moving git commands there, so every session works in `.claude/worktrees/`, and `pkill` or `killall` anywhere, since a name matches the live app too.
+  - The compaction hooks (`templates/compact-hooks.mjs` and its test into `scripts/`, wired in `.claude/settings.json` as its header shows). Before a compaction they tell the summary what to keep; after it they put back the resume note's live sections and count the session's compactions (`pausing.md`). They find the note through `.claude/resume-note` and do nothing inside subagents.
   - When the app reads the owner's accounts (Notion, email, an API), a `scripts/scratch-<app>.sh <port>` runs it on a fresh database with each of them faked, so agents check the UI without the owner's data. Two sessions hand-building the same fake server is the signal you waited too long.
   - `scripts/merge-gate.mjs` (from `templates/merge-gate.mjs`, tested by `templates/merge-gate.test.mjs`) is the only way a PR merges: an agent's into the phase branch, or a day-to-day change into main. It refuses until the PR body's `## Review` section fills in `- deslop:`, `- no-comments:` and `- ponytail-review:` and every CI check on the head commit passed, then merges that exact commit from outside any checkout.
   - An end-to-end suite gets a path map: each section names the source paths it covers, and `--changed <base>` runs only the sections the diff touches, or the full suite when the diff touches shared code (the run's core, its gates, the contracts) or a path no section maps. Builders iterate on `--changed`; the full suite runs before each review, before and after each fix round, and before the PR, so coverage at every gate is unchanged and a stale map costs a full run, never a miss.
@@ -78,5 +79,6 @@ A project started before this skill may lack Phase 2's structure. Before its fir
 - `scripts/agent-setup.sh`
 - `scripts/merge-gate.mjs` and its test
 - the main-checkout guard, when the owner runs the live app from the main checkout
+- the compaction hooks
 
 Then point AGENTS.md's definition of done at `scripts/verify.sh`. If the scan finds something in history, show Owen the paths: rewriting pushed history is his call.
