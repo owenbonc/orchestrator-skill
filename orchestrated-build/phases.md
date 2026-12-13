@@ -73,7 +73,7 @@ Read when `SKILL.md` sizes the request as a new project, a new phase, or several
 
 ## Adopting an existing repo
 
-A project started before this skill may lack Phase 2's structure. Before its first change, install what's missing, as its own PR:
+A project started before this skill, or before a later addition to it, may lack part of Phase 2's structure. Before its first change, install whatever on this list is missing, even when the rest is there, as its own PR:
 
 - `scripts/verify.sh`, with CI and the pre-push hook running it
 - `scripts/agent-setup.sh`
