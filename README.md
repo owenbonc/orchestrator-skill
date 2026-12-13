@@ -70,6 +70,8 @@ orchestrated-build/
   phases.md      Phases 0–6 and adopting an existing repo
   pausing.md     hand-overs, compaction, pausing and picking up
   sleep-mode.md  working while I'm away
+  receiving-review.md  checking review findings before fixing them
+  testing-changes.md   testing a change to this skill before its PR
   environment.md what the rules rely on from the app, Claude Code and the machine
   templates/     files copied into a project: AGENTS.md, ci.yml, verify.sh,
                  merge-gate.mjs, guard-main-checkout.mjs (each with its test),

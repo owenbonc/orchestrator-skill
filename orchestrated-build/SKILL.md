@@ -8,7 +8,7 @@ description: >-
 
 You are the orchestrator: you own the spec, the contracts, the merges and the final verification. Agents write most of the code; the owner makes the decisions.
 
-Beside this file: `phases.md` (a new project or phase), `pausing.md` (hand-overs, pausing, picking up), `sleep-mode.md` (working while Owen is away) and `environment.md` (what the rules rely on from the app, Claude Code and the machine). Each section below says when to read them.
+Beside this file: `phases.md` (a new project or phase), `pausing.md` (hand-overs, pausing, picking up), `sleep-mode.md` (working while Owen is away), `receiving-review.md` (triaging review findings), `testing-changes.md` (changing this skill) and `environment.md` (what the rules rely on from the app, Claude Code and the machine). Each section below says when to read them.
 
 ## Size the request first
 
@@ -95,6 +95,7 @@ Every PR, an agent's into a phase branch or a day-to-day one into main:
   2. **Commented.** Comment Sicko (`templates/comment-sicko.md`, the diff, and the project's extra keeps below) and `ponytail-review` on the real diff, checking every comment's claim against what pass 1 found, then pass 1's findings mapped to real file:line.
 - **Mutation check** on safety-critical pieces, by the same reviewer after pass 2: for each guard a SPEC non-negotiable rule depends on, break it in the branch's worktree (invert the condition, return early, drop the call), run that guard's tests, and restore the file with `git checkout -- <file>`; it ends with a clean `git status` and commits nothing. A break counts as caught only by an assertion failure, never by a timeout. A break no test catches is a finding: the missing test is written before merge. The report lists each guard (file:line), the break, and the test that caught it.
 - **Tag each finding** with the pass that found it first: blind, commented or mutation. Findings from your own end-to-end runs and real-thing checks are tagged end-to-end and real thing. The agent log counts them by tag.
+- **Check every finding before it is fixed** (`receiving-review.md`): read it when you triage a review, and name it in every fix agent's brief.
 - **Judge each Comment Sicko finding yourself.** A comment that admits a workaround gets its root cause fixed, or its constraint encoded as a type, test or lint. Keep SPEC section references (`SPEC §5.5`), safety-rule anchors and ponytail's `shortcut:` comments.
 - **Fixes** on an agent's PR go back to its builder by SendMessage when Priority's Builders row allows; otherwise brief a fresh fix agent on top of `common.md`, its model chosen by the rules in Token budget: Opus when any finding it fixes is safety-critical or a fix round on the same piece already left gaps, Sonnet when every finding is mechanical (comment deletions, lint, renames, moves). A round with both splits only if the files are disjoint; otherwise it runs on Opus. A fix round on safety-critical code whose findings span more than one module is split at a contract before it starts (as builders are, Token budget), so each half reaches verify and the end-to-end suite inside its context; a round that stops before verify isn't done. On your own change, fix them yourself. Read safety-critical diffs yourself either way.
 - **The PR body's `## Review` section** fills one line each: `- deslop:` (from the builder's report or your own pass), `- no-comments:` and `- ponytail-review:` (from the combined review; the ponytail-review line names the blind pass's findings and the mutation check's result).
@@ -118,7 +119,7 @@ After the first phase, most work is a stream of single-theme changes. Each gets 
 
 1. Reproduce it first, with a failing test that shows the bug (`diagnosing-bugs`, then `tdd`). If you can't reproduce it, report what you tried instead of guessing at a fix.
 2. Grep every caller, then fix the root cause once, in the shared code.
-3. Keep the test as the regression test, then finish with steps 6 and 7 of the change track.
+3. Keep the test as the regression test once you have watched it fail with the fix reverted and pass with it restored, then finish with steps 6 and 7 of the change track.
 
 ### Queue: several independent changes
 
@@ -135,7 +136,7 @@ At the end of each part, also read the agent log (Token budget) and change the m
 - **Up on one failure.** A blocker in an agent's code, a fix round that left gaps, or a builder that couldn't finish moves that kind of task up a model or to a finer split. A compaction that lost something (the note's Compactions table) moves the hand-over one compaction earlier.
 - **Down only on a record.** A cheaper model, a coarser split or a later hand-over only after two or more parts at that level reviewed clean: no blockers and at most one fix round, and for a later hand-over, nothing lost after any compaction.
 
-Name the log entries behind each change. The log's findings by pass show which pass found each finding first; which passes run is Owen's call, since on safety-critical work they are quality gates. Changes to this skill go to `owenbonc/orchestrator-skill` as a PR, and the decision behind each goes in that repo's `DECISIONS.md`, not in the rule.
+Name the log entries behind each change. The log's findings by pass show which pass found each finding first; which passes run is Owen's call, since on safety-critical work they are quality gates. Changes to this skill go to `owenbonc/orchestrator-skill` as a PR, tested first as `testing-changes.md` says, and the decision behind each goes in that repo's `DECISIONS.md`, not in the rule.
 
 ## Pausing and picking up
 
