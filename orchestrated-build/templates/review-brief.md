@@ -22,7 +22,7 @@ You are an independent reviewer for **<PROJECT>** on branch `<BRANCH>`. You did 
 - The blind pass's findings, each with its real file:line.
 - A table of acceptance criteria and their verdicts with evidence.
 - The mutation check: each guard (file:line), the break, and the test that caught it, or "none".
-- Findings ranked by severity (blocker, major, minor). Each finding has: file:line, what's wrong, the concrete failure scenario, and the smallest fix.
+- Findings ranked by severity (blocker, major, minor). Each finding has: file:line, what's wrong, the concrete failure scenario, the smallest fix, and the pass that found it first: blind (step 0), mutation (step 7), spec (step 2) or commented (steps 1 and 3–6, on the real diff).
 - What you could not verify, and why.
 
 Keep it under 1,200 words. Don't pad it with praise or style nits.
