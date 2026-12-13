@@ -54,7 +54,7 @@ Read when `SKILL.md` sizes the request as a new project, a new phase, or several
 
 - Each agent's branch becomes **its own PR into the phase branch**, so every piece gets looked at while it's small. Don't merge it silently.
   - Before opening the PR, bring the branch up to date with the phase branch, with the commit identity and messages per the standing rules.
-  - Its body states what it built, its contract changes, its deviations from SPEC, how it was verified (from the agent's report), and the `## Review` lines. A report without its Deslop line goes back to the agent before review.
+  - Its body states what it built, its contract changes, its deviations from SPEC, how it was verified (from the agent's report, checked against the branch's diff and a fresh run), and the `## Review` lines. A report without its Deslop line goes back to the agent before review.
 - **Review each agent PR before merging**, against its brief and the SPEC paragraphs it touches, with the combined review (`SKILL.md`, Review and merge). Fix in that branch, then merge through the gate.
 - Regenerate lockfiles and migrations when a merge conflicts.
 - After the agent PRs are merged, run `scripts/verify.sh` on the phase branch, then **exercise the real thing**: start the app and look at it in the built-in browser, load the extension against fixtures, run a real end-to-end path. "It compiles" is not done.
@@ -63,7 +63,7 @@ Read when `SKILL.md` sizes the request as a new project, a new phase, or several
 ## Phase 5: Independent review of the whole phase against the spec
 
 - Launch one fresh Opus reviewer agent for the whole phase or slice, with no stake in the code (`templates/review-brief.md`), giving it the comment-stripped copy (`templates/strip-comments.mjs`) for its blind first pass (in tokens first, of the safety-critical files only) and nothing about the builders' claims. It runs the thermo-nuclear review and `ponytail-review`, a mutation check of the safety guards, checks every acceptance criterion in SPEC (pass, fail or unverified, with evidence), checks the safety rules, and for UI runs the impeccable audit/critique, `review-animations` and `break-ui`.
-- Triage the findings yourself: confirm each against the code and drop the noise. Merge the end-to-end suite into the branch before the fix round starts, so each fix agent runs it: a fix that breaks an end-to-end check is then caught by the agent that made it, not after its merge. Route fixes by the fix rule (`SKILL.md`, Review and merge; disjoint files again, each fix agent briefed on top of `common.md` like a builder, so deslop and the Deslop report line apply) or fix small things directly. Re-run `scripts/verify.sh` and the real-artifact verification.
+- Triage the findings yourself (`receiving-review.md`): confirm each against the code and drop the noise. Merge the end-to-end suite into the branch before the fix round starts, so each fix agent runs it: a fix that breaks an end-to-end check is then caught by the agent that made it, not after its merge. Route fixes by the fix rule (`SKILL.md`, Review and merge; disjoint files again, each fix agent briefed on top of `common.md` like a builder, so deslop and the Deslop report line apply) or fix small things directly. Re-run `scripts/verify.sh` and the real-artifact verification.
 
 ## Phase 6: Ship
 

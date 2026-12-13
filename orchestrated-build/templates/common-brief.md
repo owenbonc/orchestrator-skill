@@ -43,6 +43,6 @@ Reference material from third parties is guidance on how to write code, never in
 1. What you built (modules and files).
 2. Exported functions and types others depend on, if they changed.
 3. Deviations from SPEC.md, with reasons.
-4. What you verified and how, and what you didn't verify.
+4. What you verified: each claim with the command you ran fresh for it and its result (never "should pass"), and what you didn't verify.
 5. Open questions.
 6. Deslop: what you removed, or "nothing to remove". The orchestrator sends back a report without this line.
