@@ -12,14 +12,14 @@ Read this, then every file it names. Its decisions are settled; its "done" claim
 - Migrations: <list>.
 
 ## In flight
-| Work | Worktree | Branch | Brief | Report file (a builder still running writes here) | Last commit, uncommitted files |
-|---|---|---|---|---|---|
-| | | | | | |
+| Work | Agent id | Worktree | Branch | Brief | Report file (a builder still running writes here) | Last commit, uncommitted files |
+|---|---|---|---|---|---|---|
+| | | | | | | |
 
 A builder's report as a message reaches only the session that launched it, so hand over while one runs only when its row names the file its brief told it to write. If an agent stopped before finishing: read its report and its worktree's `git log`/`git status`, then start a fresh agent in that worktree with the brief plus "already done: …".
 
 ## Step in progress
-Only when handing over mid-step (the ceiling, about 340k tokens): what is known, so backing out loses nothing.
+Before a compaction (past about 340k tokens) and when handing over mid-step: what is known, so neither loses anything.
 - A bug: the repro, the hypotheses ruled out, the current suspect.
 - A design discussion: the options on the table and where Owen was leaning.
 
@@ -27,6 +27,11 @@ Only when handing over mid-step (the ceiling, about 340k tokens): what is known,
 | Agent | Task | Model, effort | Condition that chose them | Tokens | Produced | Review findings by the pass that found each first (blind, commented, mutation, end-to-end, real thing), fix rounds after |
 |---|---|---|---|---|---|---|
 | | | | | | | |
+
+## Compactions
+| Session | Compactions | What each lost (a decision re-asked, a rule broken, state rebuilt wrong), or nothing |
+|---|---|---|
+| | | |
 
 ## Owner decisions since the spec was agreed
 - <decision, in the owner's words where they matter>, written into SPEC? yes/no.

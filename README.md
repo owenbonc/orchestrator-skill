@@ -55,7 +55,7 @@ The phases (`phases.md`):
 5. Independent review of the whole phase against the spec
 6. Ship
 
-Every PR gets a combined review: a blind first pass on a comment-stripped copy of the changed code (`templates/strip-comments.mjs`), so no comment, commit message or builder report anchors the reviewer; then Comment Sicko and `ponytail-review` on the real diff; then a mutation check that breaks each safety guard in turn, where a break no test catches gets its test before merge. The PR fills its `## Review` section and merges only through `scripts/merge-gate.mjs` once CI is green. Long builds hand over through a resume note and continue in a fresh session per stage.
+Every PR gets a combined review: a blind first pass on a comment-stripped copy of the changed code (`templates/strip-comments.mjs`), so no comment, commit message or builder report anchors the reviewer; then Comment Sicko and `ponytail-review` on the real diff; then a mutation check that breaks each safety guard in turn, where a break no test catches gets its test before merge. The PR fills its `## Review` section and merges only through `scripts/merge-gate.mjs` once CI is green. Long builds compact within a stage, with hooks that tell the summary what to keep and put the resume note back, and continue in a fresh session per stage.
 
 Ask it to carry on while you sleep and it runs in sleep mode: it works what doesn't need you, merges nothing, stops every PR at green, waits out the usage limit on a timer, and leaves a plain morning report.
 
@@ -68,14 +68,15 @@ DECISIONS.md     the decisions behind the rules, dated (not installed)
 orchestrated-build/
   SKILL.md       sizing, tracks, priority, token budget, review and merge rules
   phases.md      Phases 0–6 and adopting an existing repo
-  pausing.md     hand-overs, pausing and picking up
+  pausing.md     hand-overs, compaction, pausing and picking up
   sleep-mode.md  working while I'm away
   environment.md what the rules rely on from the app, Claude Code and the machine
   templates/     files copied into a project: AGENTS.md, ci.yml, verify.sh,
                  merge-gate.mjs, guard-main-checkout.mjs (each with its test),
                  agent-setup.sh, agent and review briefs, hand-over note, module map;
                  strip-comments.mjs, which makes the blind review's copy; and
-                 clean-worktrees.mjs (with its test), which removes merged worktrees
+                 clean-worktrees.mjs (with its test), which removes merged worktrees;
+                 compact-hooks.mjs (with its test), which steer compaction
 ```
 
 ## Install
