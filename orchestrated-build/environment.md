@@ -10,6 +10,7 @@ What the rules rely on from the Claude desktop app, Claude Code, the plan and th
 - **Compaction hooks.** A `PreCompact` hook's stdout becomes instructions for the summary, and its exit 2 blocks the compaction. A `SessionStart` hook with the `compact` matcher runs after it, and its stdout joins the context, but output past 10,000 characters is saved to a file with only a 2,000-character preview shown. Hooks also fire inside subagents, whose input then carries an `agent_id`.
 - **The usage window.** The plan's usage resets on a 5-hour window, and reaching its limit stops every running agent mid-step. A background timer's exit wakes a waiting session, so a timer that ends just after the reset resumes the work.
 - **The prompt cache.** A session's prompt cache lasts about an hour; a turn after it expires reads the history back at full price.
+- **Effort.** Opus, Sonnet and Haiku all default to `medium` in Claude Code. A subagent launched without an effort runs at the session's level when it shares the session's model, and at its own model's default otherwise.
 - **Agent tokens.** A subagent's completion notice reports its `subagent_tokens`.
 
 ## Sessions
