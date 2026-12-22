@@ -21,6 +21,7 @@ What the rules rely on from the Claude desktop app, Claude Code, the plan and th
 ## Tools
 
 - **Connectors**: turned off and on with the `ccd_connectors` tools.
+- **claude.ai uploads**: `ListSkills` shows whether a skill has a copy there, which sessions list as `<skill>:<skill>` beside the installed one. `SavePlugin` replaces it once Owen confirms: give it a folder holding `.claude-plugin/plugin.json`, with the name unchanged, and the skill under `skills/<skill>/`. The app's cached copy on the Mac can lag behind the upload.
 - **PRs**: bound to the session with the `ccd_pr` tools, which also offer Auto-fix.
 
 ## Keeping the Mac awake
